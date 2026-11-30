@@ -1,5 +1,6 @@
+import math
 import random
-from .transacional import Historico, Saque
+from .transacional import Historico, Saque, Deposito
 
 
 class Conta:
@@ -10,12 +11,12 @@ class Conta:
         self._cliente = cliente
         self._historico = Historico()
         self._numero = numero
-        self._saldo = 0.00
+        self._saldo = 0
         self._agencia = "0001"
 
     @property
     def saldo(self):
-        return self._saldo
+        return f"Saldo atual: R$ {self._saldo:.2f}"
 
     @property
     def numero(self):
@@ -35,7 +36,11 @@ class Conta:
     
 
     # Metodo de Saque
-    def sacar(self, valor):
+    def sacar(self, valor, conta):
+        if not math.isfinite(valor):
+            print("[Error]: Informe um valor finito para o saque.")
+            return False
+
         if valor <= 0:
             print("[Error]: Não foi possivel efetuar o saque. Informe um valor maior que R$ 0,00")
             return False
@@ -47,13 +52,19 @@ class Conta:
         try:
             self._saldo -= valor
             print("[OK]: Saque efetuado com sucesso!")
+            new_saque = Saque(valor, conta)
+            new_saque.registrar(conta)
             return True
         except Exception as e:
             print("[Error]: Não possivel efetuar o saque. Erro desconhecido!")
             return False
         
     # Metodo de Deposito
-    def depositar(self, valor):
+    def depositar(self, valor, conta):
+        if not math.isfinite(valor):
+            print("[Error]: Informe um valor finito para o deposito.")
+            return False
+
         if valor <= 0:
             print("Não foi possivel efetuar o deposito. Informe um valor maior que R$ 0,00")
             return False
@@ -61,14 +72,12 @@ class Conta:
         try:
             self._saldo += valor
             print("[OK]: Deposito efetuado com sucesso!")
+            new_deposito = Deposito(valor, conta)
+            new_deposito.registrar(conta)
             return True
         except Exception as e:
             print("[Error]: Não possivel efetuar o deposito. Erro desconhecido!")
             return False
-
-    # Metodo de Extrato
-    def saldo(self): # Só retorna saldo no momento, mas isso futuramente será um extrato
-        return f"Saldo: {self.saldo}"
 
     # Metodo estatico para gerar numero da conta
     @staticmethod
@@ -90,8 +99,8 @@ class Conta:
                 cls.contas_existentes.add(numero_conta) 
                 # Cria a conta do cliente
                 nova_conta = cls(cliente, numero_conta)
-                # Feedback para o usuario
-                print(f"[OK]: Conta criada com sucesso! Número da conta: {numero_conta}")
+
+                cliente.adicionar_conta(nova_conta)
                 return nova_conta
 
 class ContaCorrente(Conta):
@@ -101,13 +110,13 @@ class ContaCorrente(Conta):
         self.limite = limite
         self.limite_saque = limite_saques
 
-    def sacar(self, valor):
+    def sacar(self, valor, conta):
 
         numero_saques = len(
-            [transacao for transacao in self.historico.transacoes if transacao["tipo"] == Saque.__name__]
+            [transacao for transacao in self.historico._transacoes if transacao["tipo"] == Saque.__name__]
         )
         
-        if valor > self.limite_saque:
+        if numero_saques >= self.limite_saque:
             print("[Error]: Limite de saque atingido!")
             return False
 
@@ -115,11 +124,7 @@ class ContaCorrente(Conta):
             print("[Error]: Limite insuficiente!")
             return False
 
-        return super().sacar(valor)
+        return super().sacar(valor, conta)
 
     def __str__(self):
-        return f"""\
-            Agência:\t{self._agencia}
-            CC:\t\t{self.numero}
-            Titular:\t{self.cliente.nome}
-        """
+        return f"Agência: {self._agencia} CC: {self.numero} Titular: {self.cliente.nome}"

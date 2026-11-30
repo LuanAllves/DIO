@@ -1,9 +1,9 @@
-from abc import ABC, abstractmethod
+from abc import ABC, ABCMeta, abstractmethod
 from datetime import datetime
 
 
 class Historico():
-    def __init__(self, transacao):
+    def __init__(self):
         self._transacoes = []
 
     @property
@@ -11,7 +11,7 @@ class Historico():
         return self._transacoes
     
     def adicionar_transacao(self, transacao):
-        self._transacao.append(
+        self._transacoes.append(
             {
                 "tipo": transacao.tipo,
                 "valor": transacao.valor,
@@ -31,13 +31,19 @@ class Deposito(Transacao):
     def __init__(self, valor, conta):
         self.valor = valor
         self.conta = conta
-        self.data = datetime.now().strftime("%d-%m-%Y %H:%M:%s")
+        self.data = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
         self.tipo = Deposito.__name__
+
+    def registrar(self, conta):
+        conta.historico.adicionar_transacao(self)
 
 
 class Saque(Transacao):
     def __init__(self, valor, conta):
         self.valor = valor
         self.conta = conta
-        self.data = datetime.now().strftime("%d-%m-%Y %H:%M:%s")
+        self.data = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
         self.tipo = Saque.__name__
+
+    def registrar(self, conta):
+        conta.historico.adicionar_transacao(self)
