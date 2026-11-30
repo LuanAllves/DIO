@@ -12,8 +12,8 @@ is_first_run = True
 # === Constantes ===
 NOME_DO_BANCO = "Banco Revander"
 LARGURA = 31
-SALDACAO = f"Olá, seja bem vindo ao banco {NOME_DO_BANCO}!"
-DESPEDIDA = f"Obrigado por usar o banco {NOME_DO_BANCO}, até mais!"
+SALDACAO = f"Olá, seja bem vindo ao {NOME_DO_BANCO}!"
+DESPEDIDA = f"Obrigado por usar o {NOME_DO_BANCO}, até mais!"
 
 MENU_PRINCIPAL = f"""
 ╔{'═' * LARGURA}╗
